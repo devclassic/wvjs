@@ -1,0 +1,11 @@
+{
+  "name": "app",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx scripts/dev.js",
+    "build": "tsx scripts/build.js"
+  },
+  "dependencies": {
+    "@webviewjs/webview": "^0.6.0"
+  }
+}
