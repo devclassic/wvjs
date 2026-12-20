@@ -1,6 +1,7 @@
 {
   "type": "module",
   "scripts": {
+    "setup": "pnpm i",
     "dev": "tsx scripts/dev.js",
     "build": "tsx scripts/build.js",
     "format": "prettier -w ."

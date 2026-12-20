@@ -5,8 +5,8 @@ const app = new Application()
 
 const win = app.createBrowserWindow({
   title: '测试窗口',
-  width: 900,
-  height: 640,
+  width: 640,
+  height: 480,
   visible: false,
 })
 

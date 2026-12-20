@@ -12,4 +12,8 @@ export default defineConfig({
       clientPort: 2222,
     },
   },
+  build: {
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 10240,
+  },
 })
