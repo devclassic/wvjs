@@ -31,10 +31,23 @@ webview.expose('native', {
   },
 })
 
+const centerWindow = () => {
+  const monitor = win.getCurrentMonitor() ?? win.getPrimaryMonitor()
+  if (!monitor) {
+    win.center()
+    return
+  }
+  const outer = win.getOuterSize()
+  const x = Math.round(monitor.position.x + (monitor.size.width - outer.width) / 2)
+  const y = Math.round(monitor.position.y + (monitor.size.height - outer.height) / 2)
+  win.setPosition(x, y)
+}
+
 webview.on('page-load-finished', () => {
-  win.center()
+  centerWindow()
   win.show()
   win.focus()
+  setTimeout(centerWindow, 50)
 })
 
 app.run()

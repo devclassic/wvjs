@@ -44,6 +44,7 @@
 - Node.js >= 22（当前使用 v22）
 - pnpm（当前使用 v12）
 - Windows 需安装 WebView2 Runtime（Windows 11 通常自带，Windows 10 可手动安装）
+- Linux 需安装 WebKitGTK 4.1 运行库 `libwebkit2gtk-4.1-0`（如 Debian / Ubuntu：`sudo apt install libwebkit2gtk-4.1-0`；Fedora：`sudo dnf install webkit2gtk4.1`；Arch：`sudo pacman -S webkit2gtk-4.1`）
 - 仅打包可执行文件时需要安装 [Deno](https://deno.com) 并加入 `PATH`
 
 ## 快速开始
