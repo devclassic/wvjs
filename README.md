@@ -28,13 +28,13 @@
 │     │  └─ protocol.js          # app:// 自定义协议：开发转发 Vite / 生产读 dist-ui
 │     ├─ scripts/
 │     │  ├─ dev.js               # 设置 NODE_ENV=development，tsx watch 启动
-│     │  └─ build.js             # deno compile 打包，产出 dist/hello(.exe)
+│     │  └─ build.js             # deno compile 打包，macOS 产出 dist/hello.app，其余平台产出 dist/hello(.exe)
 │     ├─ icons/                  # icon.ico / icon.icns / icon.png
 │     └─ dist-ui/                # 构建时由 ui/dist 复制而来（已忽略）
 ├─ scripts/
 │  ├─ dev.js                     # 同时启动 ui 与 app 的开发进程
 │  └─ build.js                   # 串联前端构建 → 复制产物 → 打包桌面端 → 汇总到根 dist
-├─ dist/                         # 最终交付产物（已忽略）
+├─ dist/                         # 最终交付产物（已忽略）；macOS 下含 hello.app 与配套的 fix.sh
 ├─ package.json
 └─ pnpm-workspace.yaml
 ```
@@ -107,8 +107,30 @@ http://localhost:2222  (Vite dev server，含 HMR)
 3. `pnpm -F app build`：调用 `deno compile` 打包 `src/main.js`
    - 使用 QuickJS 引擎（`--engine=quickjs`）
    - 将 `dist-ui`、自定义图标 `icons/icon.ico` 一并内嵌
-   - 输出 `packages/app/dist/hello.exe`（平台不同后缀不同）
+   - 输出 `packages/app/dist/hello.exe`（Windows）、`packages/app/dist/hello`（Linux）或 `packages/app/dist/hello.app`（macOS，标准应用包，含 `Info.plist` 与 `icons/icon.icns`；同时额外生成 `packages/app/dist/fix.sh`）
 4. 将 `packages/app/dist` 复制到根目录 `dist/`
+
+### 跨平台编译与 macOS 注意事项
+
+- 默认编译到当前平台；可用环境变量 `DENO_TARGET` 交叉编译，例如在 Windows 上打 macOS 包：
+  `DENO_TARGET=x86_64-apple-darwin pnpm build`（Apple Silicon 原生包用 `aarch64-apple-darwin`，x86_64 包在 M 系列芯片上依赖 Rosetta 2）
+- macOS 产物是 `.app` 应用包，直接双击 `hello.app` 即可启动，不会像双击裸可执行文件那样弹出终端窗口；`hello.app` 可直接拖进「应用程序」或打 DMG。
+- 在 macOS 上构建时脚本会自动执行 `codesign --force --deep --sign - hello.app` 做 ad-hoc 签名；在 Windows / Linux 上交叉编译出的 `.app` 未签名（经 zip/网络传到 Mac 后还可能丢失可执行权限）。
+- macOS 目标的构建产物会**连同修复脚本一起生成**在 `dist/` 下，`fix.sh` 与 `hello.app` 同级，脚本会自动定位到自己所在目录的 `.app`，无需传路径；其他平台只产出可执行文件，不生成 `.sh`：
+
+  ```text
+  dist/
+  ├─ hello.app/
+  └─ fix.sh
+  ```
+
+  把整个 `dist/` 拷到 Mac 后执行一次（之后直接双击 `hello.app` 即可）：
+
+  ```bash
+  bash fix.sh
+  ```
+
+  脚本依次完成：补可执行权限 → 清隔离属性 → ad-hoc 重新签名 → Apple Silicon 上按需自动安装 Rosetta 2 → `open` 启动应用。若仍打不开，脚本最后会打印可执行文件路径，直接在终端运行它即可看到具体报错；也可以改用 `DENO_TARGET=aarch64-apple-darwin` 重新打 Apple Silicon 原生包。
 
 生产模式下 `protocol.js` 直接从 `packages/app/src/../dist-ui`（即内嵌的 `dist-ui`）读取文件并返回对应的 MIME 类型；前端 `native.dev()` 返回 `false`，此时右键菜单会被禁用。
 
